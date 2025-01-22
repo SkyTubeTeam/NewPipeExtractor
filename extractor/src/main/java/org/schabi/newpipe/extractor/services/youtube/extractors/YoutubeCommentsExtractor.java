@@ -400,7 +400,7 @@ public class YoutubeCommentsExtractor extends CommentsExtractor {
                         .value("playerOffsetMs", "0")
                         .end()
                         .done())
-                .getBytes(StandardCharsets.UTF_8);
+                .getBytes(UTF_8);
 
         final String endpoint = "live_chat/get_live_chat";
         final JsonObject result = getJsonPostResponse(endpoint, json, localization);
