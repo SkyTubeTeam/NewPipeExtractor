@@ -9,6 +9,8 @@ on:
 jobs:
   build-and-deploy-docs:
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: gradle
     steps:
       - uses: actions/checkout@v7
 
@@ -17,6 +19,11 @@ jobs:
         with:
           java-version: 21
           distribution: 'temurin'
+
+      - name: set up mise
+        uses: jdx/mise-action@v5
+        with:
+          cache: false
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v6
@@ -27,14 +34,16 @@ jobs:
 
       - name: Publish snapshot
         env:
-          PGP_PRIVATE_SIGNING_KEY: ${{ secrets.PGP_PRIVATE_SIGNING_KEY }}
-          PGP_PRIVATE_SIGNING_KEY_PASSWORD: ${{ secrets.PGP_PRIVATE_SIGNING_KEY_PASSWORD }}
-          SONATYPE_MAVEN_CENTRAL_USERNAME: ${{ secrets.SONATYPE_MAVEN_CENTRAL_USERNAME }}
-          SONATYPE_MAVEN_CENTRAL_PASSWORD: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PASSWORD }}
-        run: ./gradlew publishSnapshotPublicationToSonatypeRepository
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.PGP_PRIVATE_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.PGP_PRIVATE_SIGNING_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: gradle -Psnapshot=true publishToMavenCentral
 
       - name: Upload metadata
         uses: actions/upload-artifact@v7
         with:
           name: NewPipeExtractor-Snapshot
-          path: extractor/build/publications/snapshot/**
+          path: |
+            extractor/build/publications/maven/**
+            timeago-parser/build/publications/maven/**

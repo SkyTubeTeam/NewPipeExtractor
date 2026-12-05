@@ -6,30 +6,15 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
-val ciSigningKey: String? = System.getenv("PGP_PRIVATE_SIGNING_KEY")
-val ciSigningPassword: String? = System.getenv("PGP_PRIVATE_SIGNING_KEY_PASSWORD")
-val shouldSignCIRelease: Boolean
-    get() = !ciSigningKey.isNullOrEmpty() && !ciSigningPassword.isNullOrEmpty()
-
-val lastCommitHash: String = providers.exec {
-    commandLine("git", "rev-parse", "--short", "HEAD")
-}.standardOutput.asText.map { it.trim() }.get()
-
 plugins {
     alias(libs.plugins.jetbrains.kotlin.jvm)
     alias(libs.plugins.google.protobuf)
+    alias(libs.plugins.vanniktech.maven.publish)
     checkstyle
-    `maven-publish`
-    signing
 }
 
 kotlin {
     explicitApi()
-}
-
-java {
-    withSourcesJar()
-    withJavadocJar()
 }
 
 // Protobuf files would uselessly end up in the JAR otherwise, see
@@ -120,80 +105,40 @@ protobuf {
     }
 }
 
-// Run "./gradlew publishReleasePublicationToLocalRepository" to generate release JARs locally
-publishing {
-    publications {
-        val mavenGroupId = "net.newpipe"
-        val mavenArtifactId = "extractor"
-        fun MavenPublication.setupPOM() = pom {
+// Run "gradle publishToMavenLocal" to generate the release artifacts locally.
+mavenPublishing {
+    coordinates("io.github.skytubeteam", "extractor", version.toString())
 
-            name.set("NewPipe Extractor")
-            description.set("A library for extracting data from streaming websites, used in NewPipe")
-            url.set("https://github.com/TeamNewPipe/NewPipeExtractor")
+    // Upload to the Central Portal and release the deployment automatically in one step.
+    publishToMavenCentral(automaticRelease = true)
+    signAllPublications()
 
-            licenses {
-                license {
-                    name.set("GNU GENERAL PUBLIC LICENSE, Version 3")
-                    url.set("https://www.gnu.org/licenses/gpl-3.0.txt")
-                }
-            }
+    pom {
+        name.set("NewPipe Extractor")
+        description.set("A library for extracting data from streaming websites, used in NewPipe")
+        url.set("https://github.com/SkyTubeTeam/NewPipeExtractor")
 
-            scm {
-                url.set("https://github.com/TeamNewPipe/NewPipeExtractor")
-                connection.set("scm:git:git@github.com:TeamNewPipe/NewPipeExtractor.git")
-                developerConnection.set("scm:git:git@github.com:TeamNewPipe/NewPipeExtractor.git")
-            }
-
-            developers {
-                developer {
-                    id.set("newpipe")
-                    name.set("Team NewPipe")
-                    email.set("team@newpipe.net")
-                }
+        licenses {
+            license {
+                name.set("GNU GENERAL PUBLIC LICENSE, Version 3")
+                url.set("https://www.gnu.org/licenses/gpl-3.0.txt")
+                distribution.set("https://www.gnu.org/licenses/gpl-3.0.txt")
             }
         }
 
-        create<MavenPublication>("release") {
-            groupId = mavenGroupId
-            artifactId = mavenArtifactId
-            version = rootProject.version.toString()
-
-            afterEvaluate {
-                from(components["java"])
-            }
-
-            setupPOM()
+        scm {
+            url.set("https://github.com/SkyTubeTeam/NewPipeExtractor")
+            connection.set("scm:git:git://github.com/SkyTubeTeam/NewPipeExtractor.git")
+            developerConnection.set("scm:git:ssh://git@github.com/SkyTubeTeam/NewPipeExtractor.git")
         }
-        create<MavenPublication>("snapshot") {
-            groupId = mavenGroupId
-            artifactId = mavenArtifactId
-            version = "$lastCommitHash-SNAPSHOT"
 
-            afterEvaluate {
-                from(components["java"])
-            }
-
-            setupPOM()
-        }
-        repositories {
-            maven {
-                name = "sonatype"
-                url = uri("https://central.sonatype.com/repository/maven-snapshots/")
-                credentials {
-                    username = System.getenv("SONATYPE_MAVEN_CENTRAL_USERNAME")
-                    password = System.getenv("SONATYPE_MAVEN_CENTRAL_PASSWORD")
-                }
-            }
-            maven {
-                name = "local"
-                url = uri(layout.buildDirectory.dir("maven"))
+        developers {
+            developer {
+                id.set("skytubeteam")
+                name.set("SkyTube Team")
+                email.set("skytubeteam@users.noreply.github.com")
+                url.set("https://github.com/SkyTubeTeam")
             }
         }
     }
-}
-
-signing {
-    setRequired(shouldSignCIRelease)
-    useInMemoryPgpKeys(ciSigningKey, ciSigningPassword)
-    sign(publishing.publications["snapshot"])
 }

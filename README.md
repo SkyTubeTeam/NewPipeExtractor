@@ -6,12 +6,12 @@ NewPipe Extractor is a library for extracting things from streaming sites. It is
 
 ## Usage
 
-NewPipe Extractor is available at JitPack's Maven repo.
+NewPipe Extractor releases are published to [Maven Central](https://central.sonatype.com/artifact/io.github.skytubeteam/extractor).
 
-If you're using Gradle, you could add NewPipe Extractor as a dependency with the following steps:
+If you're using Gradle, you can add NewPipe Extractor as a dependency with the following steps:
 
-1. Add `maven { url 'https://jitpack.io' }` to the `repositories` in your `build.gradle`.
-2. Add `implementation 'com.github.teamnewpipe:NewPipeExtractor:INSERT_VERSION_HERE'` to the `dependencies` in your `build.gradle`. Replace `INSERT_VERSION_HERE` with the [latest release](https://github.com/TeamNewPipe/NewPipeExtractor/releases/latest).
+1. Make sure `mavenCentral()` is present in the `repositories` in your `build.gradle`.
+2. Add `implementation 'io.github.skytubeteam:extractor:INSERT_VERSION_HERE'` to the `dependencies` in your `build.gradle`. Replace `INSERT_VERSION_HERE` with the [latest release](https://github.com/SkyTubeTeam/NewPipeExtractor/releases/latest) (without the leading `v`).
 3. If you are using tools to minimize your project, make sure to keep the files below, by e.g. adding the following lines to your proguard file:
  ```
 ## Rules for NewPipeExtractor
@@ -37,7 +37,7 @@ repositories {
 }
 
 dependencies {
-    implementation("net.newpipe:extractor:${LAST_COMMIT_SHORT_HASH}-SNAPSHOT")
+    implementation("io.github.skytubeteam:extractor:${LAST_COMMIT_SHORT_HASH}-SNAPSHOT")
 }
 ```
 
@@ -48,7 +48,7 @@ To test changes quickly you can build the library locally. A good approach would
 ```groovy
 includeBuild('../NewPipeExtractor') {
     dependencySubstitution {
-        substitute module('com.github.teamnewpipe:NewPipeExtractor') with project(':extractor')
+        substitute module('io.github.skytubeteam:extractor') with project(':extractor')
     }
 }
 ```
@@ -57,8 +57,8 @@ Another approach would be to use the local Maven repository, here's a gist of ho
 
 1. Add `mavenLocal()` in your project `repositories` list (usually as the first entry to give priority above the others).
 2. It's _recommended_ that you change the `version` of this library (e.g. `LOCAL_SNAPSHOT`).
-3. Run gradle's `ìnstall` task to deploy this library to your local repository (using the wrapper, present in the root of this project: `./gradlew install`)
-4. Change the dependency version used in your project to match the one you chose in step 2 (`implementation 'com.github.teamnewpipe:NewPipeExtractor:LOCAL_SNAPSHOT'`)
+3. Run the `publishToMavenLocal` task to deploy this library to your local repository: `gradle publishToMavenLocal` (the Gradle version is pinned in `.mise.toml`; run `mise install` first if needed).
+4. Change the dependency version used in your project to match the one you chose in step 2 (`implementation 'io.github.skytubeteam:extractor:LOCAL_SNAPSHOT'`)
 
 
 > [!TIP]

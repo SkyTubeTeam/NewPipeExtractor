@@ -6,12 +6,34 @@
 plugins {
     alias(libs.plugins.google.protobuf) apply false
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
+    alias(libs.plugins.vanniktech.maven.publish) apply false
+}
+
+group = "io.github.skytubeteam"
+
+// Releases are published from a tag: pass -PreleaseVersion=<tag> (e.g. v0.28.0).
+// A leading "v" is stripped because Maven Central versions conventionally omit it.
+// -Psnapshot=true publishes a commit-hash based snapshot instead.
+val snapshot = providers.gradleProperty("snapshot")
+    .map { it.isEmpty() || it.toBoolean() }
+    .orElse(false)
+val commitHash = providers.exec {
+    commandLine("git", "rev-parse", "--short", "HEAD")
+}.standardOutput.asText.map { it.trim() }
+version = if (snapshot.get()) {
+    "${commitHash.get()}-SNAPSHOT"
+} else {
+    providers.gradleProperty("releaseVersion")
+        .orElse("0.27.1")
+        .get()
+        .removePrefix("v")
 }
 
 allprojects {
     apply(plugin = "java-library")
 
-    version = "v0.27.1"
+    group = rootProject.group
+    version = rootProject.version
 
     tasks.withType<JavaCompile> {
         options.encoding = Charsets.UTF_8.toString()

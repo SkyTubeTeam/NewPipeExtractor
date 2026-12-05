@@ -12,6 +12,8 @@ permissions:
 jobs:
   build-and-deploy-docs:
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: gradle
     steps:
       - uses: actions/checkout@v7
 
@@ -21,6 +23,9 @@ jobs:
           java-version: 21
           distribution: 'temurin'
 
+      - name: set up mise
+        uses: jdx/mise-action@v5
+
       - name: Cache Gradle dependencies
         uses: actions/cache@v6
         with:
@@ -29,7 +34,7 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle
 
       - name: Build JavaDocs
-        run: ./gradlew aggregatedJavadocs
+        run: gradle aggregatedJavadocs
 
       - name: Deploy JavaDocs
         uses: peaceiris/actions-gh-pages@v4
