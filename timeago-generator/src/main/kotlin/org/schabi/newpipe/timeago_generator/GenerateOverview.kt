@@ -10,6 +10,7 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.buffered
 import kotlinx.io.readString
 import kotlinx.io.writeString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -33,6 +34,6 @@ internal fun main() {
     }
 
     SystemFileSystem.sink(Path("timeago-parser/raw/overview.json")).buffered().use { sink ->
-        sink.writeString(Json.encodeToString(overview))
+        sink.writeString(Json.encodeToString<Map<String, Map<String, Set<String>>>>(overview))
     }
 }
